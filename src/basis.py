@@ -379,6 +379,8 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         if fangen != gefangen:
             pygame.event.set_grab(fangen)
             pygame.mouse.set_visible(not fangen)
+            if WEB:  # pygame blendet den Zeiger nur ueber dem Spielbild aus, nicht auf den Raendern der Seite
+                _seite().documentElement.style.cursor = "none" if fangen else ""
             pygame.mouse.get_rel()  # Sprung beim Umschalten verwerfen
             gefangen = fangen
         if not selftest and screen is not None and not spiel.vorfuehrung:
