@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest-of-*/
+robofight_pytest_*/
+pip-*/
+%temp%*/
+robofight_selftest_highscore.json
+artefakte/_*/
+tmp*.json
+robofight_*.json

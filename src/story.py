@@ -1,0 +1,134 @@
+"""R33: Story-Texte — Intro-Karten und End-Texte.
+
+Alles ist Fix-Text (kein RNG, keine Zufallstexte). Die Etagennamen fuer die
+Schildaender liegen als Daten in karte.NAMEN. Alle Zeilen bleiben kurz, damit
+sie mittig im 960x540-Fenster ohne Ueberhang sitzen (Tests pruefen das).
+"""
+
+# ---- Intro: drei Karten nach dem Start im Menue (Leertaste/Return blaettern)
+INTRO_KARTEN = [
+    {"titel": "ROBOFIGHT",
+     "zeilen": ["IM JAHR 2149 HABEN DIE ROBOTER",
+                "DEN TURM ÜBERNOMMEN",
+                "UND DIE KONTROLLE VERLOREN."]},
+    {"titel": "DER STURZ",
+     "zeilen": ["STAHL REICHTE IHNEN NICHT.",
+                "SIE HOLTEN SICH DIE TOTEN",
+                "UND NÄHTEN SIE AN."]},
+    {"titel": "DU BIST DRAN",
+     "zeilen": ["STÜRME DEN TURM.",
+                "ZERLEGE ALLES, WAS SICH REGT.",
+                "BRING RUHE IN DIE ANLAGE."]},
+]
+
+# ---- Zwischentexte auf der Etagen-Statistik (Schluessel: verlassene Etage, 9 = Geheimetage)
+ZWISCHENTEXTE = {
+    1: ("DIE HALLE IST FREI. ÜBER DIR LAUFEN PUMPEN AN,", "DIE SEIT JAHREN NIEMAND MEHR BRAUCHT."),
+    2: ("DIE MASCHINEN REPARIEREN SICH GEGENSEITIG.", "DIE WERKSTATT LIEGT DIREKT ÜBER DIR."),
+    3: ("KEIN MENSCH HAT DIESE TEILE BESTELLT.", "FOLGE DEN KISTEN INS LAGER."),
+    4: ("DER BODEN WIRD WARM. DAS KERNWERK ARBEITET", "WEITER, UND ES WEISS, DASS DU KOMMST."),
+    5: ("NUR NOCH EINE TÜR TRENNT DICH VOM HERRN", "DES TURMS. LADE NACH."),
+    6: ("DER HERR IST GEFALLEN, DOCH DAS SIGNAL BLEIBT.", "ES KOMMT VON WEITER OBEN."),
+    7: ("ÜBER DIR IST NUR NOCH HIMMEL", "UND DAS, WAS IHN BEWACHT."),
+    10: ("DAS SIGNAL KOMMT NICHT NUR AUS DEM TURM.", "DIE STRASSE FÜHRT ZUM SENDER."),
+    11: ("HINTER DER SCHLUCHT LAGERT ALLES, WAS BRENNT.", "ZIELE GUT. UND STEH NICHT DANEBEN."),
+    12: ("EIN HOF, SECHS TÜREN. JEMAND HAT SICH", "FÜR JEDE ETWAS AUSGEDACHT."),
+    13: ("EIN HOF OHNE AUSGANG. DIE WÄNDE KLINGEN HOHL,", "UND DAHINTER LÄUFT ETWAS AUF UND AB."),
+    22: ("DIE GLUT FLIESST BERGAB.", "WAS SIE FORMT, WARTET AUF DEM FELD."),
+    23: ("ES HÄMMERT UNTER DEINEN FÜSSEN.", "JEMAND ARBEITET NOCH."),
+    24: ("ZAHNRAD UM ZAHNRAD, IMMER IM KREIS.", "DER KERN DREHT SICH NOCH."),
+    25: ("DAHINTER LIEGT, WAS SIE AUSSORTIERT HABEN.", "ES LIEGT NICHT STILL."),
+    31: ("SIE WERFEN DIE BISSIGEN IN DIE GRUBE.", "DU HAST DOCH FÄUSTE."),
+    26: ("DIE GLUT STEHT HIER WIE EIN SEE.", "GEH NICHT BADEN."),
+    27: ("JEMAND HAT UNTER DER ERDE EINE BURG GEBAUT.", "DIE TORE SIND ZU, DIE SCHARTEN NICHT."),
+    28: ("HINTER DER BURG BRENNT KEINE LAMPE MEHR.", "HORCH, BEVOR DU SCHIESST."),
+    29: ("ALLE RINNEN FÜHREN ZUM SELBEN OFEN.", "ZWEI BARONE HALTEN DAS TOR."),
+    21: ("IN DEN STUBEN BRENNT NOCH LICHT.", "NIEMAND HAT IHNEN GESAGT, DASS ES VORBEI IST."),
+    14: ("SALZLUFT. KISTEN BIS ZUM HORIZONT,", "UND HINTER JEDER KANN EINER STEHEN."),
+    15: ("HIER HABEN EINMAL FAMILIEN GEWOHNT.", "KLOPF NICHT AN."),
+    16: ("DIE BUDEN STEHEN NOCH.", "GEHANDELT WIRD NUR MIT BLEI."),
+    17: ("DER KÜRZESTE WEG FÜHRT DURCH DEN ABFLUSS.", "HALT DIE FÜSSE TROCKEN."),
+    18: ("KEIN ZUG FÄHRT MEHR.", "AUF DEN GLEISEN WARTET TROTZDEM JEMAND."),
+    32: ("HIER STELLEN SIE AUS, WAS SIE ERLEGT HABEN.", "EIN SOCKEL IST NOCH FREI."),
+    19: ("DER MAST STEHT NOCH. SOLANGE ER SENDET,", "STEHEN SIE IMMER WIEDER AUF."),
+    9: ("DIESER BUNKER STEHT AUF KEINEM PLAN.", "JEMAND WOLLTE, DASS ER VERGESSEN WIRD."),
+}
+
+# ---- Besetzung nach dem Sieg (Doom 2: Cast Call): (Gegnertyp, Name) in Auftrittsfolge
+BESETZUNG = [
+    ("schuetze", "WACHSCHÜTZE"), ("leicht", "PATROUILLE"), ("kanonier", "KANONIER"), ("beisser", "BEISSER"),
+    ("raser", "RASER"), ("schwer", "SCHWERER WÄCHTER"), ("schweber", "SCHWEBER"), ("brutschweber", "BRUTSCHWEBER"),
+    ("raketer", "RAKETER"), ("spinne", "PLASMASPINNE"), ("brenner", "BRENNER"), ("ritter", "HORNRITTER"), ("baron", "HORNBARON"), ("tuermer", "GESCHÜTZTURM"),
+    ("daemon", "SCHWARMLING"), ("hexer", "BESCHWÖRER"), ("heiler", "WIEDERBELEBER"), ("mini", "AUFSEHER"),
+    ("boss", "HERR DES TURMS"), ("mutter", "MUTTERSPINNE"), ("kern", "DAS TURMHIRN"), ("", "UND DU: DER LETZTE MENSCH IM TURM"),
+]
+
+# ---- End-Texte: Fix-Text am Sieg-Bildschirm (unter Score und Hinweis)
+ENDTEXT_NORMAL = [
+    "DER TURM IST STILL.",
+    "DIE MASCHINEN HABEN IHREN WILLEN VERLOREN.",
+    "DU HAST DEN KOMPLEX BEFREIT.",
+]
+ENDTEXT_EPISODE2 = [
+    "DER SENDER SCHWEIGT.",
+    "ZUM ERSTEN MAL SEIT JAHREN HÖRST DU WIND.",
+    "IRGENDWO DA DRAUSSEN IST NOCH JEMAND.",
+]
+ENDTEXT_EPISODE3 = [
+    "DER OFEN IST KALT.",
+    "HIER UNTEN WURDEN SIE GEGOSSEN, EINER WIE DER ANDERE.",
+    "DU STEIGST HINAUF. DIESMAL FOLGT DIR NIEMAND.",
+]
+ENDTEXT_NG_PLUS = [
+    "DU HAST DEN TURM BEZWUNGEN.",
+    "ER STEHT SCHON WIEDER AUF. STÄRKER.",
+    "DER NÄCHSTE GIPFEL WARTET.",
+]
+
+# ---- Textseite nach dem Sieg (Doom 2: schreibt sich ueber den ganzen Schirm), je Ende eine
+SCHLUSSTEXTE = {
+    "turm": ("DER HERR DES TURMS IST NUR EIN FLECK.",
+             "DU WARTEST AUF DEN NÄCHSTEN SCHUSS.",
+             "ES KOMMT KEINER.",
+             "",
+             "UNTER DIR GEHT EIN LICHT NACH DEM",
+             "ANDEREN AUS. DANN HÖRST DU ES: DAS",
+             "SIGNAL. LEISER, ABER ES IST NOCH DA.",
+             "",
+             "ES KOMMT VON DRAUSSEN."),
+    "AUSSENRING": ("DER SENDER KIPPT, LANGSAM WIE EIN BAUM.",
+                   "IN DER GANZEN STADT BLEIBEN SIE STEHEN",
+                   "UND FALLEN UM. ENDLICH TOT.",
+                   "",
+                   "WO DER MAST STAND, KLAFFT EIN LOCH.",
+                   "WARME LUFT STEIGT HERAUF. SIE RIECHT",
+                   "NACH EISEN UND NACH FLEISCH.",
+                   "",
+                   "IRGENDWO MÜSSEN SIE JA HERKOMMEN."),
+    "GLUTKERN": ("DER LETZTE OFEN SPUCKT NOCH EINMAL",
+                 "UND WIRD SCHWARZ.",
+                 "",
+                 "HIER WURDEN SIE GEGOSSEN UND VERNÄHT,",
+                 "TAUSENDE. NIEMAND GIESST MEHR.",
+                 "",
+                 "DU ZÄHLST DEINE PATRONEN. ES SIND WENIGE.",
+                 "DANN STEIGST DU HINAUF, UND ZUM ERSTEN",
+                 "MAL FOLGT DIR KEINER."),
+    "plus": ("DU HAST IHN ZWEIMAL GETÖTET.",
+             "",
+             "BEIM ERSTEN MAL WAR ES NOTWEHR.",
+             "BEIM ZWEITEN MAL HAT ER DICH ERKANNT.",
+             "",
+             "DER TURM RICHTET SICH SCHON WIEDER AUF.",
+             "ER BAUT JETZT TÜREN, DIE NUR NACH",
+             "INNEN AUFGEHEN."),
+}
+
+# Nachfrage beim Beenden (Doom: ein Spruch statt "Sind Sie sicher?")
+ABSCHIED = (
+    "DIE MASCHINEN HABEN DARAUF GEWETTET, DASS DU GEHST.",
+    "DRAUSSEN IST ES AUCH NICHT SICHERER.",
+    "NOCH EIN RAUM. NUR EINER. VERSPROCHEN.",
+    "DEIN GEGNER LÄDT GERADE NACH. JETZT WÄRE GÜNSTIG.",
+    "DER AUFZUG NACH HAUSE IST DEFEKT.",
+)
