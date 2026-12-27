@@ -277,6 +277,11 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
     uhr = pygame.time.Clock()
     dt, n, laeuft, nachholen = 1.0 / 60.0, 0, True, 0
     maus_da = False  # nur im Browser: ist der Mauszeiger gerade eingefangen?
+    from src.finger import Finger
+    finger = Finger()
+
+    def spielt():
+        return spiel.zustand in ("spiel", "boss_rush") and not spiel.pausiert and not spiel.vorfuehrung
     # Vollbild-Umschaltung (Robofight-Erweiterung: F11) — reinenes Fensterthema, Kerl bleibt unberuehrt
     fs_text, fs_bis = "", -1
     fs_font = None
@@ -295,6 +300,9 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         for ev in pygame.event.get():
             if ev.type == pygame.KEYDOWN:
                 getippt.add(ev.key)
+            elif WEB and ev.type in (pygame.FINGERDOWN, pygame.FINGERMOTION, pygame.FINGERUP):
+                regung = pygame.time.get_ticks()
+                finger.ereignis(ev, spielt(), spiel.vorfuehrung)
             if ev.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION):
                 regung = pygame.time.get_ticks()
             if ev.type == pygame.QUIT:
@@ -391,6 +399,8 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
                         e.waffe = i
                         break
             e.rad = rad
+            if spielt():
+                finger.eingabe(e)
         rad = 0
         if schmelz:  # die Welt wartet, bis das alte Bild abgelaufen ist
             schmelz += nachholen  # bei wenig Bildern je Sekunde dauerte die Blende sonst ein Vielfaches
@@ -417,6 +427,8 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         spiel.zeichne_alles(ziel)
         if schmelz:
             schmelz = schmelzen(ziel, alt_bild, schmelz)
+        elif not spiel.vorfuehrung:
+            finger.zeichne(ziel, spielt())
         if fs_text and n < fs_bis:
             if fs_font is None:
                 fs_font = pygame.font.Font(None, 22)

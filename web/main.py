@@ -1,11 +1,16 @@
 """Einstieg der Browser-Fassung (pygbag). Bauen: siehe web/bauen.py."""
 import asyncio
+import os
+import platform
 import traceback
 
+os.environ["SDL_TOUCH_MOUSE_EVENTS"] = "0"  # sonst waere jede Beruehrung auch ein Mausklick, also ein Schuss
 import pygame
 
 
 async def main():
+    stil = platform.window.document.documentElement.style
+    stil.touchAction = stil.webkitUserSelect = "none"  # Wischen soll nicht die Seite schieben, vergroessern oder Text markieren
     pygame.init()
     schirm = pygame.display.set_mode((960, 540))
     schrift = pygame.font.Font(None, 40)
