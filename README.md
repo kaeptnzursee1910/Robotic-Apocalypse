@@ -16,7 +16,7 @@ python -m venv .venv
 
 ## Im Browser
 
-Spielen: https://kaeptnzursee1910.github.io/Robotic-Apocalypse/ (mit Tastatur und Maus oder mit den Fingern, das Laden dauert etwas). Die Auflösung startet grob, F2 stellt sie schärfer. Esc gibt die Maus frei und pausiert. Spielstände und Bestenliste liegen im Speicher des Browsers.
+Spielen: https://kaeptnzursee1910.github.io/Robotic-Apocalypse/ (mit Tastatur und Maus oder mit den Fingern, das Laden dauert etwas). Das Bild nimmt die Form des Bildschirms an, von 4:3 (Tablet) bis zum breiten Handy; im Hochformat bleiben oben und unten Ränder. Die Auflösung startet grob, F2 stellt sie schärfer. Esc gibt die Maus frei und pausiert. Spielstände und Bestenliste liegen im Speicher des Browsers.
 
 Auf Tablet und Handy erscheinen nach der ersten Berührung Knöpfe: links ziehen läuft (weit ziehen rennt), rechts wischen sieht sich um, FEUER schießt und zielt beim Ziehen, WAFFE wechselt, PAUSE öffnet das Menü. Auf dem iPad ist so auch kein Mauszeiger im Bild.
 

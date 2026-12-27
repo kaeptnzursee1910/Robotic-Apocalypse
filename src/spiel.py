@@ -214,6 +214,17 @@ def _aufhellen(bild, k):
     bild.blit(plus, (0, 0), special_flags=pygame.BLEND_RGB_ADD)
 
 
+def _seite(screen, y=0.5):
+    """960x540 aus der Mitte (y=1: vom unteren Rand) eines groesseren Bilds: dafuer sind Texte und Leiste gesetzt."""
+    w, h = screen.get_size()
+    return screen if (w, h) == (960, 540) else screen.subsurface(((w - 960) // 2, int((h - 540) * y), 960, 540))
+
+
+def _fuellen(screen, bild):
+    """Kulisse auf das ganze Bild ziehen."""
+    screen.blit(bild if bild.get_size() == screen.get_size() else pygame.transform.scale(bild, screen.get_size()), (0, 0))
+
+
 def _farbfilter(screen):
     """Rot-Gruen-Schwaeche: der Rot-Gruen-Unterschied wandert in den Blaukanal (Rot wird
     magenta, Gruen gelblich). Wirkt aufs fertige Bild, also auf HUD, Boeden und Gegner zugleich."""
@@ -243,6 +254,7 @@ def aufprall(art):
 
 class Spiel(SpielBasis):
     TITEL = "Robotic Apocalypse"
+    jedes_format = True
     HILFE = "WASD bewegen · Maus oder Q/E umsehen · Umschalt rennt · Leertaste/Klick schießt · 1–8/Mausrad Waffe · F6/F9 speichern/laden"
 
     saat = SAAT
@@ -716,14 +728,14 @@ class Spiel(SpielBasis):
         f3 = bool(k[pygame.K_F3])
         f5 = bool(k[pygame.K_F5])
         if f1 and not self._f1_prev and engine.setze_aufloesung("retro"):
-            self._aufloesung_text, self._aufloesung_zeit = "AUFLÖSUNG: RETRO 320x180", self.zeit
+            self._aufloesung_text, self._aufloesung_zeit = f"AUFLÖSUNG: RETRO {engine.BREITE}x{engine.HOEHE}", self.zeit
         elif f2 and not self._f2_prev and engine.setze_aufloesung("scharf"):
-            self._aufloesung_text, self._aufloesung_zeit = "AUFLÖSUNG: SCHARF 480x270", self.zeit
+            self._aufloesung_text, self._aufloesung_zeit = f"AUFLÖSUNG: SCHARF {engine.BREITE}x{engine.HOEHE}", self.zeit
         elif f3 and not self._f3_prev and engine.setze_aufloesung("hoch"):
-            self._aufloesung_text, self._aufloesung_zeit = "AUFLÖSUNG: HOCH 640x360", self.zeit
+            self._aufloesung_text, self._aufloesung_zeit = f"AUFLÖSUNG: HOCH {engine.BREITE}x{engine.HOEHE}", self.zeit
         # Step 26: F5 — Max-Aufloesung 960x540 (opt-in; kostet ~40 fps auf schwacheren Geraeten)
         elif f5 and not self._f5_prev and engine.setze_aufloesung("max"):
-            self._aufloesung_text, self._aufloesung_zeit = "AUFLÖSUNG: MAX 960x540", self.zeit
+            self._aufloesung_text, self._aufloesung_zeit = f"AUFLÖSUNG: MAX {engine.BREITE}x{engine.HOEHE}", self.zeit
         # Step 24: F4 — weiche (smoothscale) <-> harte (pixelig) Bildskalaerung
         f4 = bool(k[pygame.K_F4])
         if f4 and not self._f4_prev:
@@ -1224,10 +1236,11 @@ class Spiel(SpielBasis):
         """Doom 2: Schrift ueber der gekachelten Bodentextur der Episode."""
         ep = karte.episode(self.etage)
         kachel = pygame.image.frombuffer(texturen.flaichen()[0][4 + (karte.EPISODEN.index(ep) + 1 if ep else 0)], (512, 512), "RGB")
-        for x in (0, 512):
-            for y in (0, 512):
+        for x in range(0, screen.get_width(), 512):
+            for y in range(0, screen.get_height(), 512):
                 screen.blit(kachel, (x, y))
         screen.fill((92, 84, 84), special_flags=pygame.BLEND_RGB_MULT)
+        screen = _seite(screen)
         rest = int(self._schlusstext * SCHREIBTEMPO)
         for i, zeile in enumerate(self._schlusszeilen()):
             if zeile[:rest]:
@@ -1344,12 +1357,14 @@ class Spiel(SpielBasis):
             return
         if self._frage is not None:
             screen.fill((90, 90, 90), special_flags=pygame.BLEND_RGB_MULT)
+            screen = _seite(screen)
             cx, cy = self.breite // 2, self.hoehe // 2
             self.text(screen, story.ABSCHIED[int(self.zeit) % len(story.ABSCHIED)], cx, cy - 40, 28, FARBEN["gelb"], True)
             was = "NEU ANFANGEN" if self._frage == pygame.K_n else "BEENDEN"
             self.text(screen, f"LEERTASTE: {was}   ESC: ZURÜCK", cx, cy + 20, 24, mitte=True)
             return
         screen.fill((90, 80, 80), special_flags=pygame.BLEND_RGB_MULT)
+        screen = _seite(screen)
         cx = self.breite // 2
         self._grosstext(screen, {"laden": "SPIEL LADEN", "sichern": "SPEICHERN", "ersetzen": "SCHON BELEGT"}.get(self._menue, "PAUSE"), cx, y=92, mal=5)
         self._zeichne_menue_liste(screen, 300, 190)
@@ -1358,9 +1373,10 @@ class Spiel(SpielBasis):
         """R34: Optionen-Panel (Pause -> O): zwei Lautheits-Slider (SFX/
         Musik), Screenshake und Ziel-Hilfelinie an/aus. Die gewaehlte Zeile
         ist mit '>' markiert; Aendern speichert sofort nach highscore.json."""
-        dunkel = pygame.Surface((self.breite, self.hoehe), pygame.SRCALPHA)
+        dunkel = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
         dunkel.fill((0, 0, 0, 165))
         screen.blit(dunkel, (0, 0))
+        screen = _seite(screen)
         cx = self.breite // 2
         optionen = getattr(self, "optionen", None) or {}
         self._grosstext(screen, "OPTIONEN", cx, (250, 190, 60), y=78, mal=4)
@@ -1393,7 +1409,7 @@ class Spiel(SpielBasis):
         """R34: Ziel-Hilfelinie — Fadenkreuz mit Luecke in der Mitte plus
         feine Hilfelinie darunter (Zielhilfe fuer die Waffe). Reines Overlay
         ohne Spiellogik; Options-Schluessel 'zielhilfe'."""
-        cx, cy = self.breite // 2, self.hoehe // 2
+        cx, cy = screen.get_width() // 2, screen.get_height() // 2
         hell = (222, 226, 232)
         # Fadenkreuz: vier Balken mit Luecke in der Mitte
         for x1, y1, x2, y2 in ((cx - 11, cy, cx - 4, cy), (cx + 4, cy, cx + 11, cy),
@@ -1686,7 +1702,7 @@ class Spiel(SpielBasis):
 
     def _zeichne_besetzung(self, screen):
         from src.gegner import gegner_sprite, schmerz_sprite, schrittbild  # Vermeidet Zyklen
-        jetzt, w = pygame.time.get_ticks(), screen.get_width()
+        jetzt, w = pygame.time.get_ticks(), 960
         if self._besetzung_tod is not None and jetzt - self._besetzung_tod > 1400:
             self._besetzung, self._besetzung_tod = (self._besetzung + 1) % len(story.BESETZUNG), None
         typ, name = story.BESETZUNG[self._besetzung]
@@ -1694,7 +1710,8 @@ class Spiel(SpielBasis):
             self._buehne = self._kulisse()
             self._buehne.fill((150, 130, 130), special_flags=pygame.BLEND_RGB_MULT)
             pygame.draw.rect(self._buehne, (10, 5, 5), (0, 436, 960, 104))
-        screen.blit(self._buehne, (0, 0))
+        _fuellen(screen, self._buehne)
+        screen = _seite(screen, 436 / 540)  # die Figur bleibt an der Kante der gestreckten Buehne
         pygame.draw.ellipse(screen, (70, 10, 10), (w // 2 - 200, 384, 400, 46))
         if typ:
             if self._besetzung_tod is None:
@@ -2733,7 +2750,7 @@ class Spiel(SpielBasis):
             self._zeichne_ende(screen)
         self._zeichne_toasts(screen)
         if self.vorfuehrung and pygame.time.get_ticks() // 700 % 2:
-            self.text(screen, "VORFÜHRUNG — TASTE DRÜCKEN", screen.get_width() // 2, 430, 24, (250, 205, 90), mitte=True)
+            self.text(screen, "VORFÜHRUNG — TASTE DRÜCKEN", screen.get_width() // 2, screen.get_height() - 110, 24, (250, 205, 90), mitte=True)
 
     def _wippen(self):
         """Ausschlag 0..1, waechst wie in Doom quadratisch mit dem Lauftempo."""
@@ -2794,8 +2811,8 @@ class Spiel(SpielBasis):
 
     def _status_bar_bieten(self, w, h):
         """Doom-Statusleiste (unten): dunkles Metall mit Paneele, Kanten und Nieten; gecacht."""
-        if "_status_bar" not in self.__dict__:
-            bar_hoehe = h - 452
+        if "_status_bar" not in self.__dict__ or self._status_bar.get_width() != w:
+            bar_hoehe = 88
             bar = pygame.Surface((w, bar_hoehe))
             for y in range(bar_hoehe):  # Verlauf dunkles Braungrau
                 t = y / max(1, bar_hoehe - 1)
@@ -2810,7 +2827,7 @@ class Spiel(SpielBasis):
                 bar.fill((abs(t),) * 3, (r.randrange(w), r.randrange(3, bar_hoehe - 2), r.randrange(2, 7), 2),
                          pygame.BLEND_RGB_ADD if t > 0 else pygame.BLEND_RGB_SUB)
             for x0, x1 in zip(HUD_FELDER, HUD_FELDER[1:]):  # versenkte Felder
-                feld = pygame.Rect(x0 + 3, 5, x1 - x0 - 6, bar_hoehe - 11)
+                feld = pygame.Rect(x0 + 3 + (w - 960) // 2, 5, x1 - x0 - 6, bar_hoehe - 11)
                 bar.fill((172, 166, 160), feld, pygame.BLEND_RGB_MULT)
                 pygame.draw.lines(bar, (16, 13, 11), False, [feld.bottomleft, feld.topleft, feld.topright], 2)
                 pygame.draw.lines(bar, (112, 98, 84), False, [feld.bottomleft, feld.bottomright, feld.topright], 2)
@@ -2845,31 +2862,32 @@ class Spiel(SpielBasis):
         w, h = screen.get_size()
         cx, cy = w // 2, h // 2
         # Doom-Statusleiste unten
-        screen.blit(self._status_bar_bieten(w, h), (0, 452))
+        screen.blit(self._status_bar_bieten(w, h), (0, h - 88))
+        leiste = _seite(screen, 1)
         # ---- R32: Boss-Rush-Banner (Bonusrunde nach NG+-Sieg)
         if self.boss_rush:
             n = len(self._rush_roster)
             self._grosstext(screen, f"BOSS-RUSH  BOSS {max(1, min(self._rush_idx, n))}/{n}", w // 2, (255, 120, 90), y=68, mal=2)
         label = (172, 152, 128)
         ziffer = (255, 196, 90)  # Doom-Gelb/Orange für Live-Zahlen
-        self.text(screen, WAFFEN[self.waffe_idx]["name"], 56, 520, 13, label, mitte=True)
+        self.text(leiste, WAFFEN[self.waffe_idx]["name"], 56, 520, 13, label, mitte=True)
         if not WAFFEN[self.waffe_idx].get("nahkampf"):  # R17: Saege = unbegrenzt
-            self._grosstext(screen, str(self.munition), 56)
+            self._grosstext(leiste, str(self.munition), 56)
         # ---- Gesundheit; der schmale Balken liegt im Suchfenster der Abnahme (y 496-520, x 22-222)
-        self._grosstext(screen, f"{math.ceil(self.hp)}%", 188)  # aufrunden: 0 heisst tot
+        self._grosstext(leiste, f"{math.ceil(self.hp)}%", 188)  # aufrunden: 0 heisst tot
         farbe = (80, 205, 95) if self.hp > 60 else ((245, 200, 80) if self.hp > 30 else (255, 90, 80))
-        pygame.draw.rect(screen, (20, 17, 14), (120, 503, 136, 7))
+        pygame.draw.rect(leiste, (20, 17, 14), (120, 503, 136, 7))
         if self.hp > 0:
-            pygame.draw.rect(screen, farbe, (121, 504, max(4, int(134 * min(1.0, self.hp / HP_MAX))), 5))
-        self.text(screen, "GESUNDHEIT", 188, 520, 13, label, mitte=True)
+            pygame.draw.rect(leiste, farbe, (121, 504, max(4, int(134 * min(1.0, self.hp / HP_MAX))), 5))
+        self.text(leiste, "GESUNDHEIT", 188, 520, 13, label, mitte=True)
         # ---- Waffennummern wie in Doom: gelb = vorhanden, weiss = in der Hand; die Faust (Taste 6) hat man immer
         in_hand = WAFFEN[self.waffe_idx]["id"]
         for i, wp in enumerate(WAFFEN[:8]):
             ids = {2: ("schrot", "flinte"), 5: ("saege", "faust")}.get(i, (wp["id"],))
             hat = i == 5 or any(w_id in self.waffen for w_id in ids)
-            self.text(screen, i + 1, 292 + i % 4 * 34, 470 + i // 4 * 24, 21,
+            self.text(leiste, i + 1, 292 + i % 4 * 34, 470 + i // 4 * 24, 21,
                       (255, 250, 235) if in_hand in ids else ziffer if hat else (92, 84, 76), mitte=True, mono=True)
-        self.text(screen, "WAFFEN", 344, 520, 13, label, mitte=True)
+        self.text(leiste, "WAFFEN", 344, 520, 13, label, mitte=True)
         # ---- R8: Gefahren-Warnung — pulsierender Rahmen + Label, wenn der Spieler auf
         # Säure/Lava steht (die Zellen selbst kommen aus engine._zeichne_gefahr)
         g_art = self.gefahren.get((int(self.pos[0]), int(self.pos[1])))
@@ -2891,19 +2909,19 @@ class Spiel(SpielBasis):
                 ky += 30
         # ---- Panzerung (R1): die Klasse faerbt das Zeichen
         r_farbe = {0: (70, 62, 54), 1: (80, 205, 95), 2: (90, 160, 255)}[self.ruestung_klasse]
-        self._grosstext(screen, f"{int(self.ruestung)}%", 604)
-        pygame.draw.rect(screen, r_farbe, (552, 503, 104, 7))
-        self.text(screen, "PANZER", 604, 520, 13, label, mitte=True)
+        self._grosstext(leiste, f"{int(self.ruestung)}%", 604)
+        pygame.draw.rect(leiste, r_farbe, (552, 503, 104, 7))
+        self.text(leiste, "PANZER", 604, 520, 13, label, mitte=True)
         # ---- Schluessel uebereinander
         for i, (farbe, hat) in enumerate((((250, 205, 60), self.schluessel > 0), ((225, 50, 40), "rot" in self.farbschluessel),
                                           ((70, 120, 250), "blau" in self.farbschluessel))):
             fach = pygame.Rect(684, 463 + i * 23, 34, 18)
-            pygame.draw.rect(screen, (20, 17, 14), fach)
+            pygame.draw.rect(leiste, (20, 17, 14), fach)
             if hat:
-                pygame.draw.rect(screen, farbe, fach.inflate(-6, -4), border_radius=2)
-                pygame.draw.rect(screen, (30, 26, 24), (fach.x + 6, fach.y + 10, 22, 3))
+                pygame.draw.rect(leiste, farbe, fach.inflate(-6, -4), border_radius=2)
+                pygame.draw.rect(leiste, (30, 26, 24), (fach.x + 6, fach.y + 10, 22, 3))
         if self.schluessel > 1:
-            self.text(screen, self.schluessel, 701, 472, 14, (30, 26, 24), mitte=True, mono=True)
+            self.text(leiste, self.schluessel, 701, 472, 14, (30, 26, 24), mitte=True, mono=True)
         # ---- Alle vier Vorraete auf einen Blick (Doom), mit Railgun fuenf; der Vorrat der gehaltenen Waffe leuchtet
         aktiv_typ = MUNI_TYP[WAFFEN[self.waffe_idx]["id"]]
         namen = {"zelle": "ZEL", "schrote": "SCH", "raketen": "RAK", "plasma": "PLA"}
@@ -2911,7 +2929,7 @@ class Spiel(SpielBasis):
             namen["rail"] = "RAI"
         for i, (typ, name) in enumerate(namen.items()):
             zahl = getattr(self, VORRAT[typ])
-            self.text(screen, f"{name} {zahl}", 740, 459 + i * (72 // len(namen)), 15 if len(namen) < 5 else 13,
+            self.text(leiste, f"{name} {zahl}", 740, 459 + i * (72 // len(namen)), 15 if len(namen) < 5 else 13,
                       ziffer if typ == aktiv_typ else label if zahl else (104, 92, 78), mono=True)
         # ---- Etage (Anzahl durchlauf-relativ: normal 6, NG+ 8) und Punkte
         n_e = self.etagen_gesamt
@@ -2919,12 +2937,12 @@ class Spiel(SpielBasis):
         nr = karte.oberhalb(self.etage)
         if karte.episode(nr):
             nr, n_e = nr - karte.episode(nr)[0], n_e - karte.episode(nr)[0]
-        self.text(screen, "ETAGE", 836, 463, 13, label)
-        self.text(screen, "???" if geheim else f"{nr + 1}/{n_e}", 890, 458, 21, ziffer, mono=True)
-        self.text(screen, "PUNKTE", 836, 488, 13, label)
-        self.text(screen, f"{self.punkte}", 836, 503, 24 if len(str(self.punkte)) < 8 else 18, ziffer, mono=True)
+        self.text(leiste, "ETAGE", 836, 463, 13, label)
+        self.text(leiste, "???" if geheim else f"{nr + 1}/{n_e}", 890, 458, 21, ziffer, mono=True)
+        self.text(leiste, "PUNKTE", 836, 488, 13, label)
+        self.text(leiste, f"{self.punkte}", 836, 503, 24 if len(str(self.punkte)) < 8 else 18, ziffer, mono=True)
         # R2: Gesicht in der Mitte der Statusleiste
-        self._zeichne_gesicht(screen)
+        self._zeichne_gesicht(leiste)
         # Fadenkreuz (rot, mit dunklem Outline-Ring für Kontrast auf Weiß und Dunkel)
         if not self.automap_an:  # auf der Karte saehe es wie eine Markierung aus
             rot = (255, 64, 64)
@@ -2955,13 +2973,13 @@ class Spiel(SpielBasis):
                         (wut > 0.0, (int(56 * wut), 0, 0)),
                         (0.0 <= seit < 0.2, tuple(int(c * (1.0 - seit / 0.2)) for c in (40, 32, 10)))):
             if an:
-                screen.fill(ton, (0, 0, w, 452), special_flags=pygame.BLEND_RGB_ADD)  # Statusleiste bleibt lesbar
+                screen.fill(ton, (0, 0, w, h - 88), special_flags=pygame.BLEND_RGB_ADD)  # Statusleiste bleibt lesbar
         # Rote Vignette bei eigenem Schaden
         schmerz = self._schmerz_rest()
         if schmerz > 0.0:
             vig = _vignette_bieten()
             vig.set_alpha(int(min(215, 70 + 3 * schmerz)))
-            screen.blit(vig, (0, 0))
+            _fuellen(screen, vig)
 
     def _gesicht_blick(self):
         """-1 links, 0 geradeaus, 1 rechts: nach einem Treffer zum Taeter, sonst sieht es sich um (Doom)."""
@@ -2995,8 +3013,9 @@ class Spiel(SpielBasis):
     def _zeichne_automap(self, screen):
         """R3: Automap wie in Doom (Tab): Linien auf Schwarz, nur bereiste Zellen. Waende rot, Stufen braun, Tueren gelb
         oder in Schluesselfarbe; Items als Punkte, Spieler als Pfeil. Die Statusleiste bleibt sichtbar."""
-        w = screen.get_width()
         screen.fill((0, 0, 0))
+        screen = _seite(screen)
+        w = 960
         zellen = {(cx, cy) for (et, cx, cy) in self._besucht if et == self.etage}
         if not zellen:
             return
@@ -3073,9 +3092,10 @@ class Spiel(SpielBasis):
         """R4: Doom-Abrechnung nach dem Etagenwechsel, bildfuellend: Zeile fuer Zeile, die Prozente
         zaehlen hoch; Leertaste/Klick fuehrt weiter (im Autopiloten automatisch nach 1,5 s)."""
         st = self._intermission
-        w = screen.get_width()
+        w = 960
         t = max(0.0, self.zeit - st["zeit"])
-        screen.blit(self._abrechnung_kulisse(), (0, 0))
+        _fuellen(screen, self._abrechnung_kulisse())
+        screen = _seite(screen)
         gold = (250, 190, 60)
         self._grosstext(screen, karte.NAMEN[st["etage"] - 1], w // 2, gold, y=30)
         self._grosstext(screen, "GESCHAFFT", w // 2, y=82)
@@ -3189,10 +3209,11 @@ class Spiel(SpielBasis):
         return s
 
     def _zeichne_menue(self, screen):
-        w, h = screen.get_size()
-        screen.blit(self._titelbild(), (0, 0))
+        w = 960
+        _fuellen(screen, self._titelbild())
         if self.erfolge_an:
             screen.fill((60, 50, 50), special_flags=pygame.BLEND_RGB_MULT)
+            screen = _seite(screen)
             self.text(screen, f"ERFOLGE {len(self.erfolge)}/{len(highscore.ERFOLGE)}", w // 2, 52, 40, (250, 205, 90), mitte=True)
             for i, (kennung, (titel, bedingung)) in enumerate(highscore.ERFOLGE.items()):
                 da = kennung in self.erfolge
@@ -3204,6 +3225,7 @@ class Spiel(SpielBasis):
         if self.optionen_an:
             self._zeichne_optionen(screen)
             return
+        screen = _seite(screen)
         if self._menue == "hilfe":
             p = pygame.Surface((600, 236), pygame.SRCALPHA)
             p.fill((20, 14, 12, 205))
@@ -3267,8 +3289,9 @@ class Spiel(SpielBasis):
             self.starte()
 
     def _zeichne_intro(self, screen):
+        _fuellen(screen, self._abrechnung_kulisse())
+        screen = _seite(screen)
         w, h = screen.get_size()
-        screen.blit(self._abrechnung_kulisse(), (0, 0))
         idx = min(self._intro_karte, len(story.INTRO_KARTEN) - 1)
         k = story.INTRO_KARTEN[idx]
         self._grosstext(screen, k["titel"], w // 2, y=120, mal=5)
@@ -3295,6 +3318,8 @@ class Spiel(SpielBasis):
         gegonnen = self.zustand == "gewonnen"
         dunkel.fill((0, 0, 0, 150) if gegonnen else (58, 0, 0, 165))  # Tod: Blut in den Augen
         screen.blit(dunkel, (0, 0))
+        screen = _seite(screen)
+        w, h = screen.get_size()
         grund = (250, 190, 60) if gegonnen else (214, 30, 22)
         self._grosstext(screen, "GEWONNEN" if gegonnen else "VERLOREN", w // 2 - 282, grund, y=h // 2 - 84, anker=0, mal=5)
         # R36: Rang-Medaille (S/A/B/C) — gold bei S/A; die Zeilen darunter

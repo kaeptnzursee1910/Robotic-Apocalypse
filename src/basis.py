@@ -93,6 +93,7 @@ class SpielBasis:
         Standard: nichts. Wird im Menue-Zustand unter dem Start-Hinweis gezeichnet."""
 
     statistik_wartet = False  # im echten Fenster bleibt die Etagen-Statistik bis zum Tastendruck
+    jedes_format = False  # True: zeichnet auf jede Flaeche ab 960x540, nicht nur auf breite x hoehe
     vorfuehrung = False  # Doom: das Titelbild spielt von selbst vor
 
     def vorfuehrung_starten(self) -> None:
@@ -195,6 +196,13 @@ def _bildschirmgroesse():
         return (i.current_w, i.current_h)
 
 
+def bildmass(breite, hoehe):
+    """Zeichenflaeche in der Form des Bildschirms, mindestens 960x540. Hochkant und sehr breit bleiben Balken."""
+    form = max(4 / 3, min(2.35, breite / max(1, hoehe)))
+    # in 8er-Schritten: Safaris Leisten aendern die Hoehe staendig um ein paar Punkte
+    return (BREITE, round(BREITE / form / 8 - 0.01) * 8) if form < 1.77 else (max(BREITE, round(HOEHE * form / 8) * 8), HOEHE)
+
+
 def _pause_setzen(spiel: "SpielBasis", val: bool) -> None:
     """R22: Pause-Zustand setzen und Hook melden (nur bei echter Aenderung)."""
     if spiel.pausiert != val:
@@ -279,6 +287,7 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
     maus_da = False  # nur im Browser: ist der Mauszeiger gerade eingefangen?
     from src.finger import Finger
     finger = Finger()
+    mass = (spiel.breite, spiel.hoehe)
 
     def spielt():
         return spiel.zustand in ("spiel", "boss_rush") and not spiel.pausiert and not spiel.vorfuehrung
@@ -297,6 +306,18 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         klick = False
         rad = 0
         getippt = set()
+        if spiel.jedes_format and not selftest:
+            alt = mass
+            if WEB:
+                import platform
+                mass = bildmass(platform.window.innerWidth, platform.window.innerHeight)
+                if mass != alt:
+                    pygame.display.set_mode(mass)
+                    platform.window.window_resize()  # pygbag passt die Seite an das neue Seitenverhaeltnis an
+            else:
+                mass = bildmass(*pygame.display.get_surface().get_size())
+            if mass != alt:
+                schmelz, puffer_screen, finger.groesse = 0, None, mass
         for ev in pygame.event.get():
             if ev.type == pygame.KEYDOWN:
                 getippt.add(ev.key)
@@ -416,9 +437,9 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         ziel = screen
         if screen is None:
             break
-        if screen.get_size() != (spiel.breite, spiel.hoehe):
+        if screen.get_size() != mass:
             if puffer_screen is None:
-                puffer_screen = pygame.Surface((spiel.breite, spiel.hoehe))
+                puffer_screen = pygame.Surface(mass)
             ziel = puffer_screen
         neu = (spiel.zustand, getattr(spiel, "etage", 0), getattr(spiel, "_intermission", None) is None)
         if not selftest and szene not in (None, neu) and spiel.zustand != "verloren":  # Tod: erst umfallen

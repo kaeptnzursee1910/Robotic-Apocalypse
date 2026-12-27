@@ -11,6 +11,7 @@ import pygame
 async def main():
     stil = platform.window.document.documentElement.style
     stil.touchAction = stil.webkitUserSelect = "none"  # Wischen soll nicht die Seite schieben, vergroessern oder Text markieren
+    platform.window.document.body.style.background = "#000"  # Raender, falls Bild und Bildschirm nicht ganz zusammenpassen
     pygame.init()
     schirm = pygame.display.set_mode((960, 540))
     schrift = pygame.font.Font(None, 40)

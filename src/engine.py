@@ -22,6 +22,7 @@ import pygame
 from src import atmosphaere, karte, licht, texturen
 
 BREITE, HOEHE = 480, 270  # Step 16b: Scharf-Standard; F1/F2 schalten auf Retro/Scharf um
+FORMAT = 16 / 9  # Seitenverhaeltnis des Bildschirms
 AUFLOESUNGEN = {"retro": (320, 180), "scharf": (480, 270), "hoch": (640, 360), "max": (960, 540)}
 FOV_K = 0.66
 FOG_END = 13.0        # wie Wand-Fog (texturen.wand: dist/13) — ab hier nur noch Nebel
@@ -30,6 +31,7 @@ _DEKO_PAD = 32        # Padding des Deko-Gitters (Bands casten nur mit d < FOG_E
 _MAX_STRITT = 64
 _BANDEN = 4
 
+_gewaehlt = AUFLOESUNGEN["scharf"]
 _puffer = None
 _overlay = None
 _vignette = None
@@ -55,8 +57,26 @@ def setze_aufloesung(name):
     """Interne Aufloesung umschalten (Step 16b: F1=Retro, F2=Scharf; Step 21: F3=Hoch 640x360).
     Puffer/Baender-Caches werden geleert, damit sie in der neuen Groesse neu gebaut
     werden; Welt-/Licht-/Deko-Caches sind aufloesungsunabhaengig. True bei echter Änderung."""
+    global _gewaehlt
+    _gewaehlt = AUFLOESUNGEN[name]
+    return _groesse_setzen()
+
+
+def setze_format(breite, hoehe):
+    """Weltbild an die Form der Zeichenflaeche anpassen: breiter zeigt mehr an den Seiten, hoeher mehr oben und unten."""
+    global FORMAT, FOV_K
+    if abs(breite / hoehe - FORMAT) > 0.001:
+        FORMAT = breite / hoehe
+        FOV_K = 0.66 * max(1.0, FORMAT / (16 / 9))
+        _groesse_setzen()
+
+
+def _groesse_setzen():
     global BREITE, HOEHE, _puffer, _overlay, _baender_cache
-    b, h = AUFLOESUNGEN[name]
+    b, h = _gewaehlt
+    if abs(FORMAT - 16 / 9) > 0.001:  # gleich viele Bildpunkte wie in 16:9, sonst wuerde es auf dem Tablet langsamer
+        b = round(math.sqrt(b * h * FORMAT) / _BLOCK) * _BLOCK
+        h = round(b / FORMAT / 2) * 2
     if (b, h) == (BREITE, HOEHE):
         return False
     BREITE, HOEHE = b, h
@@ -370,7 +390,7 @@ def _himmel_zeile(spiel, y, f):
     wirkt und hier vorab herausgerechnet wird: Der Himmel liegt hinter jedem Nebel.
     shortcut: Blickwinkel linear statt per atan auf die Spalten verteilt; faellt nur an geraden Himmelsformen auf."""
     halb, oben = BREITE // 2, HOEHE // 2 + 1
-    schluessel = (spiel.etage, spiel.winkel, halb)
+    schluessel = (spiel.etage, spiel.winkel, halb, oben)
     if _himmel_bild[0] != schluessel:
         breit = int(math.atan(FOV_K) / math.pi * texturen.HIMMEL_B)
         x = int(spiel.winkel / (2.0 * math.pi) * texturen.HIMMEL_B - breit / 2) % texturen.HIMMEL_B
@@ -462,6 +482,7 @@ def zeichne(spiel, screen):
     """Komplettes Weltbild in den Puffer malen, auf das Spielfenster skalieren, Vignette drueber."""
     from src.gegner import FLIEGER, MUENDUNG, ansicht, feuer_sprite, gegner_sprite, item_glanz, item_sprite, laufbild, projektil_sprite, raketen_sprite, schmerz_sprite, seite, tarn_sprite, wund_sprite  # Vermeidet Zyklen
     global _auge, _gitter, _verdeckt, _verdeckt_oben
+    setze_format(*screen.get_size())
     _gitter, _verdeckt, _verdeckt_oben = spiel.gitter, None, None
     # Unter der Decke bleiben: auf Podesten in flachen Raeumen duckt man sich.
     decke = _niedrig(spiel).get((int(spiel.pos[0]), int(spiel.pos[1])), 1.0)

@@ -21,14 +21,21 @@ def _knopf(knoepfe, x, y):
 
 
 class Finger:
+    groesse = (BREITE, HOEHE)  # tatsaechliche Zeichenflaeche
+
     def __init__(self):
         self.an = False
         self.finger = {}  # Fingernummer -> [Rolle, Start-x, Start-y, x, y]
         self.dreh, self.rad, self.klick = 0.0, 0, False
         self._bilder = {}
 
+    def _knoepfe(self, spielt):
+        """Die Knoepfe bleiben am rechten Rand, alle ausser PAUSE auch am unteren."""
+        dx, dy = self.groesse[0] - BREITE, self.groesse[1] - HOEHE
+        return {n: (x + dx, y + dy * (n != "PAUSE"), r, t) for n, (x, y, r, t) in (IM_SPIEL if spielt else IM_MENUE).items()}
+
     def ereignis(self, ev, spielt, vorfuehrung=False):
-        x, y = ev.x * BREITE, ev.y * HOEHE
+        x, y = ev.x * self.groesse[0], ev.y * self.groesse[1]
         if ev.type == pygame.FINGERUP:
             self.finger.pop(ev.finger_id, None)
         elif ev.type == pygame.FINGERMOTION and ev.finger_id in self.finger:
@@ -38,8 +45,9 @@ class Finger:
             f[3:] = x, y
         elif ev.type == pygame.FINGERDOWN:
             war_an, self.an = self.an, True
-            name = _knopf(IM_SPIEL if spielt else IM_MENUE, x, y)
-            taste = (IM_SPIEL if spielt else IM_MENUE)[name][3] if name else None
+            knoepfe = self._knoepfe(spielt)
+            name = _knopf(knoepfe, x, y)
+            taste = knoepfe[name][3] if name else None
             if vorfuehrung:
                 taste = pygame.K_RETURN  # beendet nur die Vorfuehrung
             elif not war_an:
@@ -50,7 +58,7 @@ class Finger:
                 self.rad = 1
             elif spielt:
                 self.klick |= name == "FEUER"
-                self.finger[ev.finger_id] = [name or ("stick" if x < STICK_BIS else "blick"), x, y, x, y]
+                self.finger[ev.finger_id] = [name or ("stick" if x < STICK_BIS * self.groesse[0] / BREITE else "blick"), x, y, x, y]
 
     def eingabe(self, e):
         """Traegt die Finger in die Eingabe dieses Bilds ein, zusaetzlich zu Tastatur und Maus."""
@@ -83,7 +91,7 @@ class Finger:
     def zeichne(self, ziel, spielt):
         if not self.an:
             return
-        for name, (x, y, r, _) in (IM_SPIEL if spielt else IM_MENUE).items():
+        for name, (x, y, r, _) in self._knoepfe(spielt).items():
             ziel.blit(self._bild(name, r), (x - r, y - r))
         for rolle, x0, y0, x, y in self.finger.values() if spielt else ():
             if rolle == "stick":
