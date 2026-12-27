@@ -9,7 +9,7 @@ async def main():
     pygame.init()
     schirm = pygame.display.set_mode((960, 540))
     schrift = pygame.font.Font(None, 40)
-    bild = schrift.render("ROBOFIGHT LÄDT ...", True, (230, 60, 40))
+    bild = schrift.render("ROBOTIC APOCALYPSE LÄDT ...", True, (230, 60, 40))
     schirm.blit(bild, bild.get_rect(center=(480, 270)))
     pygame.display.flip()
     await asyncio.sleep(0.05)

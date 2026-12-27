@@ -26,7 +26,7 @@ def pfad() -> str:
     if ueber:
         return ueber
     basis = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), ".robofight")
-    return os.path.join(basis, "Robofight", "highscore.json")
+    return os.path.join(basis, "Robofight", "highscore.json")  # alter Spielname: sonst waeren alle Spielstaende weg
 
 
 def _clamp01(wert) -> float:

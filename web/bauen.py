@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory() as t:
     bau = os.path.join(t, "robofight")
     shutil.copytree(os.path.join(WURZEL, "src"), os.path.join(bau, "src"), ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(os.path.join(WURZEL, "web", "main.py"), bau)
-    subprocess.run([sys.executable, "-m", "pygbag", "--build", "--title", "Robofight", bau], check=True,
+    subprocess.run([sys.executable, "-m", "pygbag", "--build", "--title", "Robotic Apocalypse", bau], check=True,
                    env={**os.environ, "PYTHONUTF8": "1"})
     ziel = os.path.join(WURZEL, "docs")
     os.makedirs(ziel, exist_ok=True)

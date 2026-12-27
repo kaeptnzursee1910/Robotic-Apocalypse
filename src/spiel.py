@@ -242,7 +242,7 @@ def aufprall(art):
 
 
 class Spiel(SpielBasis):
-    TITEL = "Robofight"
+    TITEL = "Robotic Apocalypse"
     HILFE = "WASD bewegen · Maus oder Q/E umsehen · Umschalt rennt · Leertaste/Klick schießt · 1–8/Mausrad Waffe · F6/F9 speichern/laden"
 
     saat = SAAT
@@ -3141,10 +3141,13 @@ class Spiel(SpielBasis):
             d = min(255, 90 + x // 4)
             schatten.fill((d, d, d), (x, 0, 1, 540))
         s.blit(schatten, (0, 0), special_flags=pygame.BLEND_RGB_MULT)
-        grob = self._font(17, True).render("ROBOFIGHT", False, (255, 255, 255))
-        schrift = pygame.Surface(grob.get_size(), pygame.SRCALPHA)
-        schrift.blit(grob, (0, 0))
-        schrift = pygame.transform.scale_by(schrift.subsurface(schrift.get_bounding_rect()), (6, 7))
+        schrift = pygame.Surface((590, 130), pygame.SRCALPHA)  # rechts daneben steht die Bestenliste
+        for i, wort in enumerate(self.TITEL.upper().split()):
+            grob = self._font(17, True).render(wort, False, (255, 255, 255))
+            zeile = pygame.Surface(grob.get_size(), pygame.SRCALPHA)
+            zeile.blit(grob, (0, 0))
+            schrift.blit(pygame.transform.scale_by(zeile.subsurface(zeile.get_bounding_rect()), (6, 5)), (0, i * 68))
+        schrift = schrift.subsurface(schrift.get_bounding_rect())
         w, h = schrift.get_size()
         zug = pygame.Surface((w, h + 44), pygame.SRCALPHA)
         zug.blit(schrift, (0, 0))
@@ -3162,8 +3165,8 @@ class Spiel(SpielBasis):
             t = y / zug.get_height()
             zug.fill((int(255 - 95 * t), int(max(0, 120 - 200 * t)), int(max(0, 60 - 110 * t))), (0, y, w, 1), special_flags=pygame.BLEND_RGB_MULT)
         for dx, dy in ((-2, 0), (2, 0), (0, -2), (0, 2), (5, 6)):
-            s.blit(dunkel, (34 + dx, 86 + dy))
-        s.blit(zug, (34, 86))
+            s.blit(dunkel, (34 + dx, 42 + dy))
+        s.blit(zug, (34, 42))
         self._titel = s
         return s
 

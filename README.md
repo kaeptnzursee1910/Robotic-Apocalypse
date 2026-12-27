@@ -1,4 +1,4 @@
-# Robofight
+# Robotic Apocalypse
 
 Ego-Shooter in Python und pygame, der sich nach den Regeln von Doom 2 spielt. Grafik, Klang, Musik und Level sind eigene Arbeit.
 

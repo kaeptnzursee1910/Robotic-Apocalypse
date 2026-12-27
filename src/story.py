@@ -7,7 +7,7 @@ sie mittig im 960x540-Fenster ohne Ueberhang sitzen (Tests pruefen das).
 
 # ---- Intro: drei Karten nach dem Start im Menue (Leertaste/Return blaettern)
 INTRO_KARTEN = [
-    {"titel": "ROBOFIGHT",
+    {"titel": "ROBOTIC APOCALYPSE",
      "zeilen": ["IM JAHR 2149 HABEN DIE ROBOTER",
                 "DEN TURM ÜBERNOMMEN",
                 "UND DIE KONTROLLE VERLOREN."]},
