@@ -46,7 +46,7 @@ Nach 25 Sekunden ohne Eingabe führt das Spiel sich selbst vor.
 | Taste | Wirkung |
 |---|---|
 | WASD oder Pfeil hoch/runter | Laufen |
-| Umschalt | Rennen |
+| Umschalt | Langsam gehen (Option „Immer rennen“ aus: Rennen) |
 | Maus, Q/E oder Pfeil links/rechts | Umsehen |
 | Mausklick oder Leertaste | Schießen |
 | 1 bis 8, Mausrad | Waffe wählen; 3 wechselt zwischen Super-Schrot und Schrotflinte, 6 zwischen Säge und Faust |

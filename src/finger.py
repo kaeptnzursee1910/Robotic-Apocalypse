@@ -68,7 +68,7 @@ class Finger:
                 dx, dy = (x - x0) / weg, (y - y0) / weg
                 e.links, e.rechts = e.links or dx < -0.38, e.rechts or dx > 0.38
                 e.hoch, e.runter = e.hoch or dy < -0.38, e.runter or dy > 0.38
-                e.aktion2 = e.aktion2 or weg > RENNEN
+                e.aktion2 = weg > RENNEN  # der Stick bestimmt das Tempo, auch bei Dauerlauf
         e.klick = e.klick or self.klick or any(f[0] == "FEUER" for f in self.finger.values())
         e.maus_rel = (e.maus_rel[0] + self.dreh, e.maus_rel[1])
         e.rad = e.rad or self.rad

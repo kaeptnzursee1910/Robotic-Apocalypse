@@ -25,7 +25,7 @@ class Eingabe:
     hoch: bool = False
     runter: bool = False
     aktion: bool = False        # Leertaste: springen/schiessen/starten
-    aktion2: bool = False       # z. B. Umschalt
+    aktion2: bool = False       # rennen
     drehe_links: bool = False   # Q / Pfeil links (Robofight)
     drehe_rechts: bool = False  # E / Pfeil rechts (Robofight)
     maus: tuple = (0, 0)
@@ -35,7 +35,7 @@ class Eingabe:
     klick: bool = False         # Mausklick in diesem Schritt (Flanke)
 
     @classmethod
-    def von_tastatur(cls, klick: bool = False, getippt=()) -> "Eingabe":
+    def von_tastatur(cls, klick: bool = False, getippt=(), dauerlauf: bool = False) -> "Eingabe":
         """getippt: seit dem letzten Bild gedrueckte Tasten; schon wieder losgelassene gingen sonst verloren."""
         gedrueckt = pygame.key.get_pressed()
 
@@ -43,7 +43,7 @@ class Eingabe:
             return any(gedrueckt[t] or t in getippt for t in tasten)
         return cls(links=k(pygame.K_a), rechts=k(pygame.K_d), hoch=k(pygame.K_w, pygame.K_UP),
                    runter=k(pygame.K_s, pygame.K_DOWN), aktion=k(pygame.K_SPACE),
-                   aktion2=k(pygame.K_LSHIFT, pygame.K_RSHIFT),
+                   aktion2=k(pygame.K_LSHIFT, pygame.K_RSHIFT) != dauerlauf,  # Dauerlauf: Umschalt geht
                    drehe_links=k(pygame.K_q, pygame.K_LEFT), drehe_rechts=k(pygame.K_e, pygame.K_RIGHT),
                    maus=pygame.mouse.get_pos(), klick=klick)
 
@@ -267,6 +267,13 @@ def _seite():
     return platform.window.document
 
 
+def takt(rest: float, ms: float) -> tuple:
+    """Faellige Schritte zu 1/60 s und der Zeitrest fuers naechste Bild; ohne ihn liefe das Spiel bei 45 Bildern/s zu langsam."""
+    rest += ms * 0.06
+    schritte = round(rest)
+    return schritte, rest - schritte
+
+
 def laufen(spiel: SpielBasis, selftest: bool = False, skript=None, frames: int = 600) -> int:
     return asyncio.run(laufen_async(spiel, selftest, skript, frames))
 
@@ -283,7 +290,7 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
     gefangen = False
     szene, alt_bild, schmelz = None, None, 0  # Schmelz-Uebergang zwischen Szenen (Doom)
     uhr = pygame.time.Clock()
-    dt, n, laeuft, nachholen = 1.0 / 60.0, 0, True, 0
+    dt, n, laeuft, nachholen, rest = 1.0 / 60.0, 0, True, 0, 0.0
     maus_da = False  # nur im Browser: ist der Mauszeiger gerade eingefangen?
     from src.finger import Finger
     finger = Finger()
@@ -395,7 +402,8 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
         screen = pygame.display.get_surface()
         mx, my = pygame.mouse.get_rel()
         # Doom: gehaltene linke Maustaste feuert dauerhaft (ein Klick zwischen zwei Bildern zaehlt mit)
-        e = skript(n) if (selftest and skript) else Eingabe.von_tastatur(klick or pygame.mouse.get_pressed()[0], getippt)
+        e = skript(n) if (selftest and skript) else Eingabe.von_tastatur(
+            klick or pygame.mouse.get_pressed()[0], getippt, getattr(spiel, "optionen", {}).get("dauerlauf", False))
         if spiel.vorfuehrung:
             e = spiel.vorfuehrung_eingabe()
             regung = pygame.time.get_ticks()  # danach erst wieder eine Weile das Titelbild
@@ -473,7 +481,11 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
             if not laeuft:  # eine Seite kann sich nicht beenden: zurueck ins Titelbild
                 _pause_setzen(spiel, False)
                 spiel.zustand, laeuft = "menue", True
-        nachholen = 0 if selftest else max(0, min(2, round(ms * 0.06) - 1))
+        schritte, rest = takt(rest, ms)
+        while WEB and schritte < 1:  # schneller Bildschirm (120 Hz): warten, sonst liefe das Spiel doppelt so schnell
+            await asyncio.sleep(0)
+            schritte, rest = takt(rest, uhr.tick())
+        nachholen = 0 if selftest else max(0, min(2, schritte - 1))
         n += 1
         if selftest and n >= frames:
             laeuft = False

@@ -17,7 +17,7 @@ MAX_EINTRAEGE = 5
 # R34: Standard-Optionen — "sfx"/"musik" sind Master-Faktoren (0..1),
 # "shake"/"zielhilfe" An/Aus. 1.0/True = altes Verhalten (kein Daempfen).
 DEFAULT_OPTIONEN = {"sfx": 1.0, "musik": 1.0, "shake": True, "zielhilfe": True,
-                    "maus": 0.5, "dauerlauf": False, "farbenblind": False, "hell": 0.0}  # maus 0.5 = Grundempfindlichkeit
+                    "maus": 0.5, "dauerlauf": True, "farbenblind": False, "hell": 0.0}  # maus 0.5 = Grundempfindlichkeit
 
 
 def pfad() -> str:

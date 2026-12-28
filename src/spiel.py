@@ -20,7 +20,7 @@ from src.gegner import ENDGEGNER, MASCHINEN, REIBUNG, SIPPE, STOSS, Gegner, _tot
 from src.waffen import bild as waffenbild, muendungsfeuer
 
 GESCHWINDIGKEIT = 2.8     # Zellen/s (Gehen)
-RENNEN = 2.0              # Umschalt: Doom rennt doppelt so schnell wie es geht
+RENNEN = 2.0              # Doom rennt doppelt so schnell wie es geht
 SEITLICH = 0.8            # Doom: Seitwaertsschub 40 gegen 50 vorwaerts (diagonal am schnellsten)
 ALARM_WEITE = 14          # Zellen, so weit traegt Schuss-Laerm durch offene Raeume
 SCHREIBTEMPO = 24          # Zeichen/s der Textseite nach dem Sieg
@@ -255,7 +255,7 @@ def aufprall(art):
 class Spiel(SpielBasis):
     TITEL = "Robotic Apocalypse"
     jedes_format = True
-    HILFE = "WASD bewegen · Maus oder Q/E umsehen · Umschalt rennt · Leertaste/Klick schießt · 1–8/Mausrad Waffe · F6/F9 speichern/laden"
+    HILFE = "WASD bewegen · Maus oder Q/E umsehen · Umschalt langsam · Leertaste/Klick schießt · 1–8/Mausrad Waffe · F6/F9 speichern/laden"
 
     saat = SAAT
 
@@ -815,7 +815,7 @@ class Spiel(SpielBasis):
         """Doom-Bewegung: Schub gegen Reibung — Anlauf, Ausgleiten und Rueckstoss in einem."""
         vor = int(e.hoch) - int(e.runter)
         seite = (int(e.rechts) - int(e.links)) * SEITLICH
-        v = GESCHWINDIGKEIT * (RENNEN if e.aktion2 != self.optionen["dauerlauf"] else 1.0)  # Dauerlauf: Umschalt geht
+        v = GESCHWINDIGKEIT * (RENNEN if e.aktion2 else 1.0)
         dx, dy = math.cos(self.winkel), math.sin(self.winkel)
         f = math.exp(-REIBUNG * dt)
         self.tempo[0] = self.tempo[0] * f + (dx * vor - dy * seite) * v * (1.0 - f)
@@ -3231,7 +3231,7 @@ class Spiel(SpielBasis):
             p.fill((20, 14, 12, 205))
             screen.blit(p, (36, 238))
             for i, (taste, erklaerung) in enumerate((
-                    ("WASD / UMSCHALT", "Bewegen / Rennen"), ("MAUS / Q / E", "Umsehen"), ("LEERTASTE / KLICK", "Schießen"),
+                    ("WASD / UMSCHALT", "Bewegen / Langsam"), ("MAUS / Q / E", "Umsehen"), ("LEERTASTE / KLICK", "Schießen"),
                     ("1–8 / MAUSRAD", "Waffe wählen, 6: Säge/Faust"), ("TAB / P", "Karte / Pause"), ("F6 / F9", "Speichern / Laden"),
                     ("F7", "Speicher" + self.platz_text().lower()), ("F11", "Vollbild"))):
                 self.text(screen, taste, 58, 250 + i * 27, 19, (250, 200, 70), mono=True)
