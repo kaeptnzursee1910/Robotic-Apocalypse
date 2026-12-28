@@ -33,6 +33,9 @@ class Eingabe:
     waffe: int = -1             # Waffenauswahl 0..3 (Robofight Schritt 20; -1 = unveraendert)
     rad: int = 0                # Mausrad-Delta dieses Schritts (Robofight Schritt 20)
     klick: bool = False         # Mausklick in diesem Schritt (Flanke)
+    stick: tuple = (0.0, 0.0)   # Laufstick (seitlich, vorwaerts), Laenge 0..1: das Tempo waechst linear, 1 = rennen
+    drehung: float = 0.0        # Drehstick -1..1
+    karte: bool = False         # Kartenknopf am Controller
 
     @classmethod
     def von_tastatur(cls, klick: bool = False, getippt=(), dauerlauf: bool = False) -> "Eingabe":
@@ -292,8 +295,9 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
     uhr = pygame.time.Clock()
     dt, n, laeuft, nachholen, rest = 1.0 / 60.0, 0, True, 0, 0.0
     maus_da = False  # nur im Browser: ist der Mauszeiger gerade eingefangen?
+    from src.controller import Controller
     from src.finger import Finger
-    finger = Finger()
+    finger, controller = Finger(), Controller()
     mass = (spiel.breite, spiel.hoehe)
 
     def spielt():
@@ -325,6 +329,8 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
                 mass = bildmass(*pygame.display.get_surface().get_size())
             if mass != alt:
                 schmelz, puffer_screen, finger.groesse = 0, None, mass
+        if not selftest and controller.abfragen(spiel, spielt()):
+            regung = pygame.time.get_ticks()
         for ev in pygame.event.get():
             if ev.type == pygame.KEYDOWN:
                 getippt.add(ev.key)
@@ -430,6 +436,7 @@ async def laufen_async(spiel: SpielBasis, selftest: bool = False, skript=None, f
             e.rad = rad
             if spielt():
                 finger.eingabe(e)
+                controller.eingabe(e)
         rad = 0
         if schmelz:  # die Welt wartet, bis das alte Bild abgelaufen ist
             schmelz += nachholen  # bei wenig Bildern je Sekunde dauerte die Blende sonst ein Vielfaches

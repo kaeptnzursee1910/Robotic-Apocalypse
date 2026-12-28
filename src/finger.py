@@ -6,7 +6,7 @@ import pygame
 
 BREITE, HOEHE = 960, 540
 STICK_BIS = 400        # links davon beginnt der Laufstick, rechts davon das Umsehen
-TOT, RENNEN = 14, 75   # Auslenkung des Sticks in Pixeln
+TOT, VOLL = 14, 95     # Auslenkung des Sticks in Pixeln: ab TOT waechst das Tempo linear, bei VOLL rennt man
 DREHUNG = 2.6          # ein Finger hat weniger Weg als eine Maus
 
 # Name: (x, y, Radius, Taste)
@@ -65,10 +65,8 @@ class Finger:
         for rolle, x0, y0, x, y in self.finger.values():
             weg = math.hypot(x - x0, y - y0)
             if rolle == "stick" and weg > TOT:
-                dx, dy = (x - x0) / weg, (y - y0) / weg
-                e.links, e.rechts = e.links or dx < -0.38, e.rechts or dx > 0.38
-                e.hoch, e.runter = e.hoch or dy < -0.38, e.runter or dy > 0.38
-                e.aktion2 = weg > RENNEN  # der Stick bestimmt das Tempo, auch bei Dauerlauf
+                f = min(1.0, (weg - TOT) / (VOLL - TOT)) / weg
+                e.stick = (x - x0) * f, (y0 - y) * f
         e.klick = e.klick or self.klick or any(f[0] == "FEUER" for f in self.finger.values())
         e.maus_rel = (e.maus_rel[0] + self.dreh, e.maus_rel[1])
         e.rad = e.rad or self.rad
@@ -95,6 +93,6 @@ class Finger:
             ziel.blit(self._bild(name, r), (x - r, y - r))
         for rolle, x0, y0, x, y in self.finger.values() if spielt else ():
             if rolle == "stick":
-                weg = max(1.0, math.hypot(x - x0, y - y0) / RENNEN)
-                ziel.blit(self._bild("", RENNEN), (x0 - RENNEN, y0 - RENNEN))
+                weg = max(1.0, math.hypot(x - x0, y - y0) / VOLL)
+                ziel.blit(self._bild("", VOLL), (x0 - VOLL, y0 - VOLL))
                 ziel.blit(self._bild("", 30), (x0 + (x - x0) / weg - 30, y0 + (y - y0) / weg - 30))

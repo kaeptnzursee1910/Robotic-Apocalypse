@@ -657,7 +657,7 @@ class Spiel(SpielBasis):
                 self._abrechnung_zu()
             return
         self._aufloesung_wechsel()
-        self._automap_wechsel()
+        self._automap_wechsel(e)
         self._musik_wechsel()
         self._musik_spannung_pruefen()
         self._besucht_aktualisieren()
@@ -675,7 +675,8 @@ class Spiel(SpielBasis):
             wid = next(w for w in WAFFEN_RANG if w == "faust" or w in self.waffen
                        and self._muni_von(w) >= WAFFEN[WAFFEN_INDEX[w]]["kosten"])  # R21: Typ-Pool
             self.waffe_idx, self._notfaust = WAFFEN_INDEX[wid], wid == "faust"
-        self.winkel += (int(e.drehe_rechts) - int(e.drehe_links)) * DREHTEMPO * dt + e.maus_rel[0] * MAUS_SENS * (0.2 + 1.6 * self.optionen["maus"])
+        self.winkel += (int(e.drehe_rechts) - int(e.drehe_links)) * DREHTEMPO * dt \
+            + (e.maus_rel[0] * MAUS_SENS + e.drehung * DREHTEMPO * dt) * (0.2 + 1.6 * self.optionen["maus"])
         self._laufen(dt, e)
         self._hoehe_folgen(dt)
         ziel = self._sichtweite()
@@ -745,11 +746,11 @@ class Spiel(SpielBasis):
         self._f1_prev, self._f2_prev, self._f3_prev, self._f4_prev = f1, f2, f3, f4
         self._f5_prev = f5
 
-    def _automap_wechsel(self):
+    def _automap_wechsel(self, e):
         """R3: Tab schaltet die Automap ein/aus (Tasten-Polling wie die F-Tasten,
         damit der Testkern unveraendert bleibt)."""
         k = pygame.key.get_pressed()
-        tab = bool(k[pygame.K_TAB])
+        tab = bool(k[pygame.K_TAB]) or e.karte
         if tab and not self._automap_prev:
             self.automap_an = not self.automap_an
             self._aufloesung_text = "AUTOMAP " + ("AN" if self.automap_an else "AUS")
@@ -813,9 +814,11 @@ class Spiel(SpielBasis):
 
     def _laufen(self, dt, e):
         """Doom-Bewegung: Schub gegen Reibung — Anlauf, Ausgleiten und Rueckstoss in einem."""
-        vor = int(e.hoch) - int(e.runter)
-        seite = (int(e.rechts) - int(e.links)) * SEITLICH
-        v = GESCHWINDIGKEIT * (RENNEN if e.aktion2 else 1.0)
+        gang = RENNEN if e.aktion2 else 1.0
+        vor, seite = (max(-RENNEN, min(RENNEN, tasten * gang + st * RENNEN))
+                      for tasten, st in ((int(e.hoch) - int(e.runter), e.stick[1]), (int(e.rechts) - int(e.links), e.stick[0])))
+        seite *= SEITLICH
+        v = GESCHWINDIGKEIT
         dx, dy = math.cos(self.winkel), math.sin(self.winkel)
         f = math.exp(-REIBUNG * dt)
         self.tempo[0] = self.tempo[0] * f + (dx * vor - dy * seite) * v * (1.0 - f)
@@ -3227,13 +3230,14 @@ class Spiel(SpielBasis):
             return
         screen = _seite(screen)
         if self._menue == "hilfe":
-            p = pygame.Surface((600, 236), pygame.SRCALPHA)
+            p = pygame.Surface((600, 258), pygame.SRCALPHA)
             p.fill((20, 14, 12, 205))
             screen.blit(p, (36, 238))
             for i, (taste, erklaerung) in enumerate((
                     ("WASD / UMSCHALT", "Bewegen / Langsam"), ("MAUS / Q / E", "Umsehen"), ("LEERTASTE / KLICK", "Schießen"),
                     ("1–8 / MAUSRAD", "Waffe wählen, 6: Säge/Faust"), ("TAB / P", "Karte / Pause"), ("F6 / F9", "Speichern / Laden"),
-                    ("F7", "Speicher" + self.platz_text().lower()), ("F11", "Vollbild"))):
+                    ("F7", "Speicher" + self.platz_text().lower()), ("F11", "Vollbild"),
+                    ("CONTROLLER", "Sticks, RT schießt, LB/RB Waffe"))):
                 self.text(screen, taste, 58, 250 + i * 27, 19, (250, 200, 70), mono=True)
                 self.text(screen, erklaerung, 300, 250 + i * 27, 19, (206, 190, 168))
         else:

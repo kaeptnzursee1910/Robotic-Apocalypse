@@ -18,7 +18,7 @@ python -m venv .venv
 
 Spielen: https://kaeptnzursee1910.github.io/Robotic-Apocalypse/ (mit Tastatur und Maus oder mit den Fingern, das Laden dauert etwas). Das Bild nimmt die Form des Bildschirms an, von 4:3 (Tablet) bis zum breiten Handy; im Hochformat bleiben oben und unten Ränder. Die Auflösung startet grob, F2 stellt sie schärfer. Esc gibt die Maus frei und pausiert. Spielstände und Bestenliste liegen im Speicher des Browsers.
 
-Auf Tablet und Handy erscheinen nach der ersten Berührung Knöpfe: links ziehen läuft (weit ziehen rennt), rechts wischen sieht sich um, FEUER schießt und zielt beim Ziehen, WAFFE wechselt, PAUSE öffnet das Menü. Auf dem iPad ist so auch kein Mauszeiger im Bild.
+Auf Tablet und Handy erscheinen nach der ersten Berührung Knöpfe: links ziehen läuft, je weiter, desto schneller, rechts wischen sieht sich um, FEUER schießt und zielt beim Ziehen, WAFFE wechselt, PAUSE öffnet das Menü. Auf dem iPad ist so auch kein Mauszeiger im Bild.
 
 Neu bauen, mit einem Python, in dem `pygbag==0.9.3` installiert ist (Ergebnis in `docs/`):
 
@@ -58,6 +58,8 @@ Nach 25 Sekunden ohne Eingabe führt das Spiel sich selbst vor.
 | F4 | Weiche oder harte Pixel |
 | F11 | Vollbild |
 | M | Musik an/aus |
+
+Mit Controller (Xbox, PlayStation und ähnliche): linker Stick läuft, je weiter, desto schneller; rechter Stick sieht sich um; RT oder A schießt; LB/RB wechselt die Waffe; Start pausiert; Zurück/Ansicht zeigt die Karte. In Menüs wählen Steuerkreuz oder linker Stick, A nimmt, B geht zurück. Im Browser meldet sich der Controller erst nach dem ersten Knopfdruck. Das Drehtempo folgt der Option „Maus-Empfindlichkeit“.
 
 Türen, Schalter und Aufzüge gehen von selbst an, wenn du sie berührst; auf rot-weiße Zielscheiben musst du schießen. Farbige Türen brauchen den passenden Schlüssel.
 
